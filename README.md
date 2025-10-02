@@ -10,11 +10,12 @@ A modern, responsive web application for tracking flood relief donations in Chin
 
 - 📝 **Donation Recording**: Record donations with CNIC, name, phone, and donation type
 - 🔍 **Quick Search**: Search existing donations by CNIC number
-- 📱 **Mobile Responsive**: Optimized for mobile devices
+- 📱 **Fully Responsive**: Optimized for mobile, tablet, and desktop devices
 - 🎨 **Modern UI**: Beautiful gradient design with Tailwind CSS
 - 🔔 **Toast Notifications**: Real-time feedback with react-hot-toast
 - 🔒 **Type Safe**: Full TypeScript implementation
 - 🗄️ **Database**: Supabase PostgreSQL with Row Level Security
+- ⚡ **Performance**: Built with Next.js 15 and Turbopack for fast development
 
 ## 🛠️ Tech Stack
 
@@ -55,12 +56,14 @@ A modern, responsive web application for tracking flood relief donations in Chin
 
 4. **Database Setup**
    
-   Run the migration in your Supabase dashboard:
+   Run the migrations in your Supabase dashboard:
+   
+   **Migration 1: Create donations table**
    ```sql
    -- Create donations table
    CREATE TABLE IF NOT EXISTS donations (
      id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-     cnic VARCHAR(15) NOT NULL UNIQUE,
+     cnic VARCHAR(15) NOT NULL,
      name VARCHAR(255),
      phone VARCHAR(20),
      donation_type TEXT[] NOT NULL DEFAULT '{}',
@@ -77,11 +80,16 @@ A modern, responsive web application for tracking flood relief donations in Chin
    -- Create policies
    CREATE POLICY "Allow public read access" ON donations FOR SELECT USING (true);
    CREATE POLICY "Allow public insert access" ON donations FOR INSERT WITH CHECK (true);
-   CREATE POLICY "Allow public update access" ON donations FOR UPDATE USING (true);
 
    -- Grant permissions
    GRANT ALL ON donations TO anon;
    GRANT ALL ON donations TO authenticated;
+   ```
+   
+   **Migration 2: Allow multiple donations per CNIC**
+   ```sql
+   -- Remove UNIQUE constraint from CNIC column to allow multiple donations per CNIC
+   ALTER TABLE donations DROP CONSTRAINT IF EXISTS donations_cnic_key;
    ```
 
 5. **Run the development server**
@@ -171,13 +179,14 @@ npm start
 - **Colors**: Modify Tailwind classes in components
 - **Database**: Update migration files for schema changes
 - **Styling**: Edit `src/app/globals.css`
+- **Responsive Design**: All components use Tailwind's responsive prefixes (`sm:`, `md:`, `lg:`)
 
 ## 📊 Database Schema
 
 ```sql
 donations (
   id UUID PRIMARY KEY,
-  cnic VARCHAR(15) UNIQUE NOT NULL,
+  cnic VARCHAR(15) NOT NULL,
   name VARCHAR(255),
   phone VARCHAR(20),
   donation_type TEXT[] NOT NULL,
